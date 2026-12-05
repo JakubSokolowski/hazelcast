@@ -1,0 +1,119 @@
+name: hazelcast-multicast-eval
+
+services:
+  hz1:
+    build:
+      context: ./member
+      dockerfile: Dockerfile
+    environment:
+      HZ_CONFIG: /opt/hazelcast/config/hazelcast.yaml
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+    ports:
+      - "5701"
+    networks:
+      default:
+        aliases:
+          - hazelcast
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+          cpus: "0.5"
+          pids: 256
+    labels:
+      savescum.resources: "true"
+      savescum.resources.interval_ms: "500"
+      savescum.resources.max_fd_growth: "96"
+      savescum.resources.max_thread_growth: "64"
+      savescum.resources.max_rss_growth_mib: "128"
+
+  hz2:
+    build:
+      context: ./member
+      dockerfile: Dockerfile
+    environment:
+      HZ_CONFIG: /opt/hazelcast/config/hazelcast.yaml
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+    ports:
+      - "5701"
+    networks:
+      default:
+        aliases:
+          - hazelcast
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+          cpus: "0.5"
+          pids: 256
+    labels:
+      savescum.resources: "true"
+      savescum.resources.interval_ms: "500"
+      savescum.resources.max_fd_growth: "96"
+      savescum.resources.max_thread_growth: "64"
+      savescum.resources.max_rss_growth_mib: "128"
+
+  hz3:
+    build:
+      context: ./member
+      dockerfile: Dockerfile
+    environment:
+      HZ_CONFIG: /opt/hazelcast/config/hazelcast.yaml
+      JAVA_OPTS: "-XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+    ports:
+      - "5701"
+    networks:
+      default:
+        aliases:
+          - hazelcast
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+          cpus: "0.5"
+          pids: 256
+    labels:
+      savescum.resources: "true"
+      savescum.resources.interval_ms: "500"
+      savescum.resources.max_fd_growth: "96"
+      savescum.resources.max_thread_growth: "64"
+      savescum.resources.max_rss_growth_mib: "128"
+
+  driver:
+    build:
+      context: ./driver
+      dockerfile: Dockerfile
+    environment:
+      HZ_SRV_NAME: "_hazelcast._tcp.hazelcast.default"
+      HZ_PORT_SRV_NAME: "_5701._tcp.hazelcast.default"
+      HZ_CLUSTER_NAME: "savescum-hz"
+    depends_on:
+      hz1:
+        condition: service_started
+      hz2:
+        condition: service_started
+      hz3:
+        condition: service_started
+    networks:
+      - default
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+          pids: 128
+    labels:
+      savescum.role: driver
+      savescum.setup_complete: manual
+      savescum.faults.target: "false"
+      savescum.faults.initial_delay_ms: "300"
+      savescum.faults.min_interval_ms: "600"
+      savescum.faults.max_interval_ms: "1800"
+      savescum.faults.restart_delay_ms: "250"
+      savescum.faults.sigterm_grace_ms: "2500"
+      savescum.faults.clock_jump_min_ms: "2000"
+      savescum.faults.clock_jump_max_ms: "15000"
+      savescum.faults.swarm: "true"
+
+networks:
+  default: {}

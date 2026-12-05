@@ -1,0 +1,60 @@
+hazelcast:
+  cluster-name: savescum-hz
+  network:
+    port:
+      port: 5701
+      port-count: 1
+      auto-increment: false
+    join:
+      multicast:
+        enabled: true
+        multicast-group: 224.2.2.3
+        multicast-port: 54327
+        multicast-timeout-seconds: 1
+        multicast-time-to-live: 1
+      tcp-ip:
+        enabled: false
+    rest-api:
+      enabled: true
+      endpoint-groups:
+        HEALTH_CHECK:
+          enabled: true
+        CLUSTER_READ:
+          enabled: true
+        DATA:
+          enabled: true
+  split-brain-protection:
+    quorum-write:
+      enabled: true
+      minimum-cluster-size: 2
+      protect-on: READ_WRITE
+  map:
+    kv:
+      backup-count: 2
+      async-backup-count: 0
+      read-backup-data: false
+      split-brain-protection-ref: quorum-write
+      merge-policy:
+        class-name: LatestUpdateMergePolicy
+    locks:
+      backup-count: 2
+      async-backup-count: 0
+      read-backup-data: false
+      split-brain-protection-ref: quorum-write
+      merge-policy:
+        class-name: PutIfAbsentMergePolicy
+  queue:
+    jobs:
+      backup-count: 2
+      async-backup-count: 0
+      split-brain-protection-ref: quorum-write
+  properties:
+    hazelcast.phone.home.enabled: "false"
+    hazelcast.wait.seconds.before.join: "1"
+    hazelcast.max.wait.seconds.before.join: "2"
+    hazelcast.heartbeat.interval.seconds: "1"
+    hazelcast.max.no.heartbeat.seconds: "4"
+    hazelcast.operation.call.timeout.millis: "4000"
+    hazelcast.merge.first.run.delay.seconds: "2"
+    hazelcast.merge.next.run.delay.seconds: "2"
+    hazelcast.partition.count: "37"
