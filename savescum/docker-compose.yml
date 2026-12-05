@@ -6,8 +6,7 @@ services:
       context: ./member
       dockerfile: Dockerfile
     environment:
-      HZ_CONFIG: /opt/hazelcast/config/hazelcast.yaml
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+      JAVA_OPTS: "-Dhazelcast.config=/opt/hazelcast/config/hazelcast.yaml -XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
     ports:
       - "5701"
     networks:
@@ -32,8 +31,7 @@ services:
       context: ./member
       dockerfile: Dockerfile
     environment:
-      HZ_CONFIG: /opt/hazelcast/config/hazelcast.yaml
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+      JAVA_OPTS: "-Dhazelcast.config=/opt/hazelcast/config/hazelcast.yaml -XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
     ports:
       - "5701"
     networks:
@@ -58,8 +56,7 @@ services:
       context: ./member
       dockerfile: Dockerfile
     environment:
-      HZ_CONFIG: /opt/hazelcast/config/hazelcast.yaml
-      JAVA_OPTS: "-XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
+      JAVA_OPTS: "-Dhazelcast.config=/opt/hazelcast/config/hazelcast.yaml -XX:+UseContainerSupport -XX:InitialRAMPercentage=20.0 -XX:MaxRAMPercentage=50.0 -XX:+UseSerialGC -Djava.net.preferIPv4Stack=true"
     ports:
       - "5701"
     networks:
