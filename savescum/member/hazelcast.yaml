@@ -33,6 +33,7 @@ hazelcast:
       backup-count: 2
       async-backup-count: 0
       read-backup-data: false
+      per-entry-stats-enabled: true
       split-brain-protection-ref: quorum-write
       merge-policy:
         class-name: LatestUpdateMergePolicy
