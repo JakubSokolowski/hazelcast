@@ -100,13 +100,20 @@ async function discoverViaDnsSrv(): Promise<void> {
   }
 }
 
-async function fetchHealthText(addr: string, path: string, timeoutMs = 1000): Promise<string | null> {
+interface HzHealth {
+  nodeState?: string;
+  clusterState?: string;
+  clusterSafe?: boolean;
+  clusterSize?: number;
+}
+
+async function fetchHealth(addr: string, timeoutMs = 1000): Promise<HzHealth | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(`http://${addr}${path}`, { signal: ctrl.signal });
+    const res = await fetch(`http://${addr}/hazelcast/health`, { signal: ctrl.signal });
     if (!res.ok) return null;
-    return (await res.text()).trim();
+    return (await res.json()) as HzHealth;
   } catch {
     return null;
   } finally {
@@ -118,16 +125,8 @@ async function waitForMulticastCluster(): Promise<void> {
   for (let attempt = 0; attempt < 240; attempt++) {
     let activeFull = 0;
     for (const addr of memberAddrs) {
-      const [nodeState, sizeText] = await Promise.all([
-        fetchHealthText(addr, "/hazelcast/health/node-state", 800),
-        fetchHealthText(addr, "/hazelcast/health/cluster-size", 800),
-      ]);
-      if (
-        nodeState &&
-        nodeState.includes("ACTIVE") &&
-        sizeText &&
-        sizeText.includes("=3")
-      ) {
+      const health = await fetchHealth(addr, 800);
+      if (health && health.nodeState === "ACTIVE" && health.clusterSize === 3) {
         activeFull += 1;
       }
     }
@@ -328,10 +327,9 @@ async function main(): Promise<void> {
   async function opCheckHealth(): Promise<void> {
     const sizes: number[] = [];
     for (const addr of memberAddrs) {
-      const text = await fetchHealthText(addr, "/hazelcast/health/cluster-size", 800);
-      if (text) {
-        const m = text.match(/=(\d+)/);
-        if (m) sizes.push(Number(m[1]));
+      const health = await fetchHealth(addr, 800);
+      if (health && typeof health.clusterSize === "number") {
+        sizes.push(health.clusterSize);
       }
     }
     if (sizes.some((s) => s < 3)) {
