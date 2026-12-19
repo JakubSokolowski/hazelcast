@@ -1,7 +1,7 @@
 import * as dns from "node:dns/promises";
 import * as fs from "node:fs";
 import hz from "hazelcast-client";
-import * as sdk from "./savescum.ts";
+import * as sdk from "@jakubsokolowski/savescum";
 
 const { Client } = hz;
 
